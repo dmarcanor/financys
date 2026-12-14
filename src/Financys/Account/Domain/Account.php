@@ -89,4 +89,16 @@ final class Account extends Aggregate
     {
         $this->code = $code;
     }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id(),
+            'user_id' => $this->userId(),
+            'code' => $this->code(),
+            'name' => $this->name(),
+            'currency' => $this->balance()->symbol(),
+            'balance' => $this->balance()->amount(),
+        ];
+    }
 }
