@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Financys\Account\Application\Find;
 
 use Financys\Account\Domain\AccountNotFound;
+use Financys\Account\Domain\AccountNotOwnedByUser;
 use Financys\Account\Domain\AccountRepository;
 use Shared\Domain\Uuid;
 
@@ -22,7 +23,9 @@ final class AccountFinder
             throw new AccountNotFound($request->id);
         }
 
-        $account->assertOwnedBy(new Uuid($request->requestingUserId));
+        if (! $account->isOwnedBy(new Uuid($request->requestingUserId))) {
+            throw new AccountNotOwnedByUser($request->id);
+        }
 
         return new AccountFinderResponse(
             $account->id(),

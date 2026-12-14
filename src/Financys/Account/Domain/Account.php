@@ -60,13 +60,6 @@ final class Account extends Aggregate
         return $this->userId->value();
     }
 
-    public function assertOwnedBy(Uuid $requestingUserId): void
-    {
-        if (! $this->userId->equals($requestingUserId)) {
-            throw new AccountNotOwnedByUser($this->id->value());
-        }
-    }
-
     public function code(): string
     {
         return $this->code->value();
@@ -80,6 +73,11 @@ final class Account extends Aggregate
     public function balance(): AccountBalance
     {
         return $this->balance;
+    }
+
+    public function isOwnedBy(Uuid $requestingUserId): bool
+    {
+        return $this->userId->equals($requestingUserId);
     }
 
     public function rename(AccountName $name): void

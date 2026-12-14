@@ -7,6 +7,7 @@ namespace Financys\Account\Application\Update;
 use Financys\Account\Domain\AccountCode;
 use Financys\Account\Domain\AccountName;
 use Financys\Account\Domain\AccountNotFound;
+use Financys\Account\Domain\AccountNotOwnedByUser;
 use Financys\Account\Domain\AccountRepository;
 use Shared\Domain\Uuid;
 
@@ -24,7 +25,9 @@ final class AccountUpdater
             throw new AccountNotFound($request->id);
         }
 
-        $account->assertOwnedBy(new Uuid($request->requestingUserId));
+        if (! $account->isOwnedBy(new Uuid($request->requestingUserId))) {
+            throw new AccountNotOwnedByUser($account->id());
+        }
 
         $account->rename(new AccountName($request->name));
         $account->changeCode(new AccountCode($request->code));
