@@ -10,5 +10,7 @@ interface AccountRepository
 
     public function find(string $id): ?Account;
 
+    public function findByUserId(string $userId): array;
+
     public function update(Account $account): void;
 }
