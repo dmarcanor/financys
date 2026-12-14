@@ -7,8 +7,8 @@ RUN apk add --no-cache su-exec shadow bash postgresql-dev linux-headers \
     && docker-php-ext-install pdo pdo_pgsql pgsql bcmath sockets
 
 RUN apk add --no-cache $PHPIZE_DEPS \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
+    && pecl install redis mongodb \
+    && docker-php-ext-enable redis mongodb \
     && apk del $PHPIZE_DEPS
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
