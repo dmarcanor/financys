@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Financys\Account;
 
 use App\Models\Account;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 use Tests\Unit\Financys\Account\Domain\AccountMother;
@@ -72,7 +73,8 @@ final class AccountListGetControllerTest extends TestCase
 
     public function test_it_should_not_return_accounts_from_other_users(): void
     {
-        $account = AccountMother::create(userId: fake()->uuid());
+        $otherUser = User::factory()->create();
+        $account = AccountMother::create(userId: $otherUser->id);
 
         Account::factory()->create([
             'id' => $account->id(),
