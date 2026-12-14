@@ -14,7 +14,12 @@ final class AccountHistoryMongoRepository implements AccountHistoryRepository
     {
         DB::connection('mongodb')->table('history.accounts')->insert(
             [
-                ...$account->toArray(),
+                'account_id' => $account->id(),
+                'user_id' => $account->userId(),
+                'code' => $account->code(),
+                'name' => $account->name(),
+                'balance' => $account->balance()->amount(),
+                'currency' => $account->balance()->symbol(),
                 'datetime' => now()
             ]
         );
@@ -23,7 +28,7 @@ final class AccountHistoryMongoRepository implements AccountHistoryRepository
     public function findHistoryByAccountId(string $accountId): array
     {
         return DB::connection('mongodb')->table('history.accounts')
-            ->where('id', $accountId)
+            ->where('account_id', $accountId)
             ->orderByDesc('datetime')
             ->get()
             ->toArray();

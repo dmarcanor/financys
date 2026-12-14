@@ -36,7 +36,7 @@ final class AccountHistoryGetControllerTest extends TestCase
         ]);
 
         DB::connection('mongodb')->table('history.accounts')->insert([
-            'id' => $account->id(),
+            'account_id' => $account->id(),
             'user_id' => $account->userId(),
             'name' => 'Old Name',
             'code' => 'OLD',
@@ -54,7 +54,7 @@ final class AccountHistoryGetControllerTest extends TestCase
         expect($json)->toHaveKeys(['error', 'body.history']);
         expect($json['error'])->toBe([]);
         expect($json['body']['history'])->toHaveCount(1);
-        expect($json['body']['history'][0])->toHaveKeys(['id', 'user_id', 'name', 'code', 'balance', 'currency', 'datetime']);
+        expect($json['body']['history'][0])->toHaveKeys(['account_id', 'user_id', 'name', 'code', 'balance', 'currency', 'datetime']);
         expect($json['body']['history'][0]['name'])->toBe('Old Name');
         expect($response->status())->toBe(200);
     }
