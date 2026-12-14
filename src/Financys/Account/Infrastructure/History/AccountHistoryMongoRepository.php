@@ -19,4 +19,13 @@ final class AccountHistoryMongoRepository implements AccountHistoryRepository
             ]
         );
     }
+
+    public function findHistoryByAccountId(string $accountId): array
+    {
+        return DB::connection('mongodb')->table('history.accounts')
+            ->where('id', $accountId)
+            ->orderByDesc('datetime')
+            ->get()
+            ->toArray();
+    }
 }
