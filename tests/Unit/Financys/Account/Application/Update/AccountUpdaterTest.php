@@ -8,12 +8,20 @@ use Financys\Account\Application\Update\AccountUpdater;
 use Financys\Account\Domain\AccountNotFound;
 use Financys\Account\Domain\AccountNotOwnedByUser;
 use Financys\Account\Domain\AccountRepository;
+use Shared\Domain\EventBus;
 use Tests\TestCase;
 use Tests\Unit\Financys\Account\Application\Update\AccountUpdaterRequestMother;
 use Tests\Unit\Financys\Account\Domain\AccountMother;
 
 final class AccountUpdaterTest extends TestCase
 {
+    private function updater(
+        AccountRepository $repository,
+        EventBus $eventBus
+    ): AccountUpdater {
+        return new AccountUpdater($repository, $eventBus);
+    }
+
     public function test_it_should_successfully_update_an_existing_account(): void
     {
         $updateRequest = AccountUpdaterRequestMother::create();
@@ -36,7 +44,10 @@ final class AccountUpdaterTest extends TestCase
             ->with($this->similarTo($account))
             ->andReturnNull();
 
-        new AccountUpdater($repository)($updateRequest);
+        $eventBus = mock(EventBus::class);
+        $eventBus->shouldReceive('dispatch')->once();
+
+        $this->updater($repository, $eventBus)($updateRequest);
     }
 
     public function test_it_should_throw_account_not_found_when_account_does_not_exist(): void
@@ -53,7 +64,7 @@ final class AccountUpdaterTest extends TestCase
         $this->expectException(AccountNotFound::class);
         $this->expectExceptionMessage(sprintf('Account with ID %s not found.', $updateRequest->id));
 
-        new AccountUpdater($repository)($updateRequest);
+        $this->updater($repository, mock(EventBus::class))($updateRequest);
     }
 
     public function test_it_should_not_update_an_account_not_owned_by_requesting_user(): void
@@ -71,6 +82,6 @@ final class AccountUpdaterTest extends TestCase
 
         $this->expectException(AccountNotOwnedByUser::class);
 
-        new AccountUpdater($repository)($updateRequest);
+        $this->updater($repository, mock(EventBus::class))($updateRequest);
     }
 }
