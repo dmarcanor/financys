@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Financys\Application\Update;
+namespace Tests\Unit\Financys\Account\Application\Update;
 
 use Financys\Account\Application\Update\AccountUpdater;
 use Financys\Account\Domain\AccountNotFound;
