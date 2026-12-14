@@ -37,13 +37,11 @@ final class Account extends Aggregate
             Uuid::generate(),
             [
                 'id' => $account->id(),
-                'userId' => $account->userId(),
+                'user_id' => $account->userId(),
                 'code' => $account->code(),
                 'name' => $account->name(),
-                'balance' => [
-                    'symbol' => $account->balance()->symbol(),
-                    'amount' => $account->balance()->amount(),
-                ],
+                'currency' => $account->balance()->symbol(),
+                'balance' => $account->balance()->amount(),
             ]
         ));
 
