@@ -41,6 +41,27 @@ class AccountPostgreRepository implements AccountRepository
         );
     }
 
+    public function findByUserId(string $userId): array
+    {
+        $accounts = DB::table('accounts')
+            ->where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return $accounts->map(function ($account) {
+            return new Account(
+                new Uuid($account->id),
+                new Uuid($account->user_id),
+                new AccountCode($account->code),
+                new AccountName($account->name),
+                new AccountBalance(
+                    Symbols::from($account->currency),
+                    (string) $account->balance,
+                )
+            );
+        })->toArray();
+    }
+
     public function update(Account $account): void
     {
         $accountModel = DB::table('accounts')
