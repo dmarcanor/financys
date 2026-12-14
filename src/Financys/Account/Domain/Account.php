@@ -78,6 +78,17 @@ final class Account extends Aggregate
         return $this->userId->equals($requestingUserId);
     }
 
+    public function update(AccountName $name, AccountCode $code): void
+    {
+        $this->name = $name;
+        $this->code = $code;
+
+        $this->addEvent(AccountUpdatedDomainEvent::create(
+            Uuid::generate(),
+            $this->toArray()
+        ));
+    }
+
     public function rename(AccountName $name): void
     {
         $this->name = $name;
