@@ -23,6 +23,6 @@ class AccountHistoryGetController extends ApiController
 
         return $this->formatResponse([
             'history' => $response->history,
-        ]);
+        ], [], 200);
     }
 }
