@@ -3,9 +3,9 @@
 namespace App\Listeners\Account;
 
 use App\Events\Account\AccountCreated;
+use Financys\Account\Application\History\SaveHistoryOnAccountCreated as ServiceSaveHistoryOnAccountCreated;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Events\attributes\Listener;
-use Illuminate\Support\Facades\Log;
 
 #[Listener(AccountCreated::class)]
 class SaveHistoryOnAccountCreated implements ShouldQueue
@@ -13,7 +13,9 @@ class SaveHistoryOnAccountCreated implements ShouldQueue
     /**
      * Create the event listener.
      */
-    public function __construct()
+    public function __construct(
+        public ServiceSaveHistoryOnAccountCreated $service
+    )
     {
         //
     }
@@ -23,6 +25,6 @@ class SaveHistoryOnAccountCreated implements ShouldQueue
      */
     public function handle(AccountCreated $event): void
     {
-        Log::info('SaveHistoryOnAccountCreated GG: '.serialize($event->event->payload()));
+        ($this->service)($event->event);
     }
 }
