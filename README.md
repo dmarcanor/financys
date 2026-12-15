@@ -1,58 +1,501 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Financys - Personal Finance Management API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> **⚠️ Early Development Status**  
+> This project is currently in early development. Features may be incomplete, APIs may change, and documentation may be outdated. Use at your own risk.
 
-## About Laravel
+A comprehensive personal finance management API that allows users to track their accounts, financial movements, and transfers between accounts. Built with a focus on clean architecture, event sourcing, and scalability.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Account Management**: Create, read, update, and list financial accounts
+- **Account History**: Track all changes to accounts with complete audit trail
+- **Authentication**: Secure JWT-based authentication
+- **Event Sourcing**: All account changes are tracked as domain events
+- **CQRS Pattern**: Separate read and write models for optimal performance
+- **Idempotency**: Safe request handling with idempotency keys
+- **Multi-database**: PostgreSQL for transactional data, MongoDB for history
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🛠️ Tech Stack
 
-## Learning Laravel
+### Backend
+- **PHP 8.3+** - Modern PHP with strict types
+- **Laravel 11** - Web application framework
+- **PostgreSQL** - Primary relational database
+- **MongoDB** - Document storage for account history
+- **RabbitMQ** - Message broker for event processing
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Architecture Patterns
+- **Domain-Driven Design (DDD)** - Business logic organized by bounded contexts
+- **CQRS (Command Query Responsibility Segregation)** - Separate read/write operations
+- **Hexagonal Architecture** - Clean separation between domain and infrastructure
+- **Event Sourcing** - State changes stored as immutable events
+- **Repository Pattern** - Data access abstraction
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Authentication & Security
+- **JWT (JSON Web Tokens)** - Stateless authentication
+- **Tymon JWT Auth** - Laravel JWT implementation
+- **Idempotency Keys** - Prevent duplicate operations
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Testing & Quality
+- **Pest** - Elegant PHP testing framework
+- **Mockery** - Mocking library for unit tests
+- **PHPUnit** - Testing framework
 
-## Agentic Development
+## 🏗️ Architecture Overview
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+The project follows **Domain-Driven Design** principles with clear separation of concerns:
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+src/Financys/
+├── Account/              # Account bounded context
+│   ├── Application/      # Use cases (commands, queries)
+│   ├── Domain/           # Business logic, entities, value objects
+│   └── Infrastructure/   # Database implementations, external services
+├── Auth/                 # Authentication bounded context
+└── Shared/               # Shared utilities and common code
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Key Components
 
-## Contributing
+**Domain Layer**
+- Entities and Value Objects
+- Domain events
+- Business rules and invariants
+- Repository interfaces
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Application Layer**
+- Use cases (Commands and Queries)
+- Request/Response DTOs
+- Application services
+- Event handlers
 
-## Code of Conduct
+**Infrastructure Layer**
+- Repository implementations
+- Database connections (PostgreSQL, MongoDB)
+- External service integrations
+- Event bus and message queues
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Data Flow
 
-## Security Vulnerabilities
+1. **Command Flow (Write)**:
+   - Controller → Use Case → Domain → Event → Event Bus → Handler → MongoDB History
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. **Query Flow (Read)**:
+   - Controller → Use Case → Repository → PostgreSQL → Response
 
-## License
+## 📦 Installation
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Prerequisites
+- Docker and Docker Compose
+- Git
+
+### Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd financys
+   ```
+
+2. **Set up environment**
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Install dependencies**
+   ```bash
+   docker compose run --rm composer install
+   ```
+
+4. **Generate application key**
+   ```bash
+   docker compose run --rm php php artisan key:generate
+   ```
+
+5. **Generate JWT secret**
+   ```bash
+   docker compose run --rm php php artisan jwt:secret
+   ```
+
+6. **Start the services**
+   ```bash
+   docker compose up -d
+   ```
+
+7. **Run migrations**
+   ```bash
+   docker compose run --rm php php artisan migrate
+   ```
+
+8. **Verify installation**
+   ```bash
+   curl http://localhost:8000/api/documentation
+   ```
+
+## 🔐 Authentication
+
+All protected endpoints require JWT authentication.
+
+### Login
+
+**Endpoint**: `POST /api/login`
+
+**Request**:
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Response**:
+```json
+{
+  "error": [],
+  "body": {
+    "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+    "token_type": "bearer",
+    "expires_in": 3600
+  }
+}
+```
+
+Use the `access_token` in subsequent requests:
+```
+Authorization: Bearer <access_token>
+```
+
+## 📚 API Documentation
+
+### Authentication
+
+#### POST /api/login
+Authenticate user and receive JWT token.
+
+**Request Body**:
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": {
+    "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+    "token_type": "bearer",
+    "expires_in": 3600
+  }
+}
+```
+
+**Error Response** (401):
+```json
+{
+  "error": ["Invalid credentials"],
+  "body": []
+}
+```
+
+### Accounts
+
+#### POST /api/account
+Create a new financial account.
+
+**Headers**:
+```
+Authorization: Bearer <token>
+Idempotency-Key: <uuid>
+```
+
+**Request Body**:
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "code": "SAV001",
+  "name": "Savings Account",
+  "currency": "USD"
+}
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": []
+}
+```
+
+**Error Response** (400):
+```json
+{
+  "error": ["The id field is required."],
+  "body": []
+}
+```
+
+#### GET /api/account
+List all accounts owned by the authenticated user.
+
+**Headers**:
+```
+Authorization: Bearer <token>
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": {
+    "accounts": [
+      {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "userId": "123e4567-e89b-12d3-a456-426614174000",
+        "code": "SAV001",
+        "name": "Savings Account",
+        "balance": 1000.50,
+        "currency": "USD"
+      }
+    ]
+  }
+}
+```
+
+#### GET /api/account/{id}
+Get details of a specific account.
+
+**Headers**:
+```
+Authorization: Bearer <token>
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "userId": "123e4567-e89b-12d3-a456-426614174000",
+    "code": "SAV001",
+    "name": "Savings Account",
+    "balance": 1000.50,
+    "currency": "USD"
+  }
+}
+```
+
+**Error Response** (404):
+```json
+{
+  "error": ["Account with ID 550e8400-e29b-41d4-a716-446655440000 not found."],
+  "body": []
+}
+```
+
+#### PUT /api/account/{id}
+Update an existing account.
+
+**Headers**:
+```
+Authorization: Bearer <token>
+```
+
+**Request Body**:
+```json
+{
+  "code": "SAV002",
+  "name": "Updated Savings Account"
+}
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": []
+}
+```
+
+**Error Response** (404):
+```json
+{
+  "error": ["Account with ID 550e8400-e29b-41d4-a716-446655440000 not found."],
+  "body": []
+}
+```
+
+#### GET /api/account/{id}/history
+Get the complete change history of an account.
+
+**Headers**:
+```
+Authorization: Bearer <token>
+```
+
+**Success Response** (200):
+```json
+{
+  "error": [],
+  "body": {
+    "history": [
+      {
+        "account_id": "550e8400-e29b-41d4-a716-446655440000",
+        "user_id": "123e4567-e89b-12d3-a456-426614174000",
+        "code": "SAV001",
+        "name": "Savings Account",
+        "balance": 1000.50,
+        "currency": "USD",
+        "datetime": "2024-01-15T10:30:00Z"
+      },
+      {
+        "account_id": "550e8400-e29b-41d4-a716-446655440000",
+        "user_id": "123e4567-e89b-12d3-a456-426614174000",
+        "code": "SAV001",
+        "name": "Updated Savings Account",
+        "balance": 1500.75,
+        "currency": "USD",
+        "datetime": "2024-01-16T14:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+**Error Response** (404):
+```json
+{
+  "error": ["Account with ID 550e8400-e29b-41d4-a716-446655440000 not found."],
+  "body": []
+}
+```
+
+## 🧪 Testing
+
+### Run All Tests
+```bash
+docker compose run --rm php php artisan test
+```
+
+### Run Unit Tests Only
+```bash
+docker compose run --rm php php artisan test --testsuite=Unit
+```
+
+### Run Feature Tests Only
+```bash
+docker compose run --rm php php artisan test --testsuite=Feature
+```
+
+### Run Specific Test File
+```bash
+docker compose run --rm php vendor/bin/pest tests/Unit/Financys/Account/Application/Create/AccountCreatorTest.php
+```
+
+## 📖 API Documentation (Swagger/OpenAPI)
+
+Interactive API documentation is available via Swagger UI.
+
+### Access Swagger UI
+```bash
+# Generate documentation (already done during setup)
+docker compose run --rm php php artisan l5-swagger:generate
+
+# Access the UI
+open http://localhost:8000/api/documentation
+```
+
+### Features
+- Interactive endpoint testing
+- Request/response examples
+- Authentication support
+- Schema validation
+
+## 🔍 Code Quality
+
+### Static Analysis
+```bash
+docker compose run --rm php vendor/bin/phpstan analyse
+```
+
+### Code Style
+```bash
+# Check code style
+docker compose run --rm php vendor/bin/pint --test
+
+# Fix code style
+docker compose run --rm php vendor/bin/pint
+```
+
+## 📂 Project Structure
+
+```
+financys/
+├── app/
+│   ├── Http/Controllers/     # API Controllers
+│   │   ├── Account/          # Account endpoints
+│   │   └── Auth/             # Authentication endpoints
+│   └── Providers/            # Service providers
+├── src/
+│   ├── Financys/
+│   │   ├── Account/
+│   │   │   ├── Application/  # Use cases, DTOs
+│   │   │   ├── Domain/       # Entities, events, repositories
+│   │   │   └── Infrastructure/ # DB implementations
+│   │   ├── Auth/
+│   │   └── Shared/
+├── database/
+│   ├── migrations/           # Database migrations
+│   └── seeders/              # Database seeders
+├── tests/
+│   ├── Unit/                 # Unit tests
+│   └── Feature/              # Integration tests
+├── docker-compose.yml        # Docker configuration
+└── README.md                 # This file
+```
+
+## 🔄 Event Flow
+
+When an account is created or updated:
+
+1. **Command** is executed (e.g., CreateAccount)
+2. **Domain Event** is raised (e.g., AccountCreated)
+3. **Event Bus** dispatches the event
+4. **Event Handlers** process the event:
+   - Save account to PostgreSQL
+   - Save snapshot to MongoDB history
+5. **Response** is returned to client
+
+This ensures complete auditability and eventual consistency.
+
+## 🚧 Roadmap
+
+- [ ] Transfer functionality between accounts
+- [ ] Recurring transactions
+- [ ] Budget management
+- [ ] Financial reports and analytics
+- [ ] Multi-currency support
+- [ ] Account categories/tags
+- [ ] Search and filtering
+- [ ] Export to CSV/PDF
+
+## 🤝 Contributing
+
+This project is in early development. Contributions are welcome, but please note:
+- The API may change frequently
+- Documentation may be incomplete
+- Some features are experimental
+
+## 📄 License
+
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## 📞 Support
+
+For questions and support, please open an issue on the GitHub repository.
+
+---
+
+**Note**: This project is under active development. Expect breaking changes and incomplete features.
