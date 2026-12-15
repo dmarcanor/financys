@@ -7,57 +7,64 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\ApiController;
 use Financys\Account\Application\List\AccountLinter;
 use Financys\Account\Application\List\AccountLinterRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
-/**
- * @OA\Get(
- *     path="/account",
- *     summary="List all accounts",
- *     description="Retrieves all accounts owned by the authenticated user",
- *     operationId="listAccounts",
- *     tags={"Accounts"},
- *     security={{"bearerAuth":{}}},
- *     @OA\Response(
- *         response=200,
- *         description="Accounts retrieved successfully",
- *         @OA\JsonContent(
- *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={}),
- *             @OA\Property(property="body", type="object",
- *                 @OA\Property(property="accounts", type="array",
- *                     @OA\Items(
- *                         type="object",
- *                         @OA\Property(property="id", type="string", format="uuid"),
- *                         @OA\Property(property="userId", type="string", format="uuid"),
- *                         @OA\Property(property="code", type="string"),
- *                         @OA\Property(property="name", type="string"),
- *                         @OA\Property(property="balance", type="number", format="float"),
- *                         @OA\Property(property="currency", type="string")
- *                     )
- *                 )
- *             )
- *         )
- *     ),
- *     @OA\Response(
- *         response=401,
- *         description="Unauthenticated",
- *         @OA\JsonContent(
- *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={"Unauthenticated"}),
- *             @OA\Property(property="body", type="object")
- *         )
- *     )
- * )
- */
-final class AccountListGetController extends ApiController
+#[OA\Get(
+    path: "/account",
+    summary: "List all accounts",
+    description: "Retrieves all accounts owned by the authenticated user",
+    operationId: "listAccounts",
+    tags: ["Accounts"],
+    security: [["bearerAuth" => []]],
+    responses: [
+        new OA\Response(
+            response: 200,
+            description: "Accounts retrieved successfully",
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "error", type: "array", items: new OA\Items(type: "string"), example: []),
+                    new OA\Property(property: "body", type: "object",
+                        properties: [
+                            new OA\Property(property: "accounts", type: "array",
+                                items: new OA\Items(
+                                    properties: [
+                                        new OA\Property(property: "id", type: "string", format: "uuid"),
+                                        new OA\Property(property: "userId", type: "string", format: "uuid"),
+                                        new OA\Property(property: "code", type: "string", example: "ACC001"),
+                                        new OA\Property(property: "name", type: "string", example: "My Savings Account"),
+                                        new OA\Property(property: "balance", type: "number", format: "float", example: 1000.50),
+                                        new OA\Property(property: "currency", type: "string", example: "USD"),
+                                    ]
+                                )
+                            ),
+                        ]
+                    ),
+                ]
+            )
+        ),
+        new OA\Response(
+            response: 401,
+            description: "Unauthenticated",
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "error", type: "array", items: new OA\Items(type: "string"), example: ["Unauthenticated"]),
+                    new OA\Property(property: "body", type: "object"),
+                ]
+            )
+        ),
+    ]
+)]
+class AccountListGetController extends ApiController
 {
     public function __construct(
         private readonly AccountLinter $linter,
     ) {}
 
-    public function __invoke(Request $request): \Illuminate\Http\JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $response = ($this->linter)(
-            new AccountLinterRequest($request->user()->id)
-        );
+        $response = ($this->linter)(new AccountLinterRequest($request->user()->id));
 
         return $this->formatResponse(
             ['accounts' => $response->accounts],

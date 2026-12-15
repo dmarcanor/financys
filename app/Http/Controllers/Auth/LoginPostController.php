@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\ApiController;
@@ -8,52 +10,63 @@ use Financys\Auth\Application\Authenticate\AuthenticatorRequest;
 use Financys\Auth\Domain\FailedAuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
-/**
- * @OA\Post(
- *     path="/login",
- *     summary="Authenticate user and get JWT token",
- *     description="Authenticates a user with email and password, returns JWT token",
- *     operationId="login",
- *     tags={"Authentication"},
- *     @OA\RequestBody(
- *         required=true,
- *         @OA\JsonContent(
- *             required={"email","password"},
- *             @OA\Property(property="email", type="string", format="email", example="user@example.com"),
- *             @OA\Property(property="password", type="string", format="password", example="secret123")
- *         )
- *     ),
- *     @OA\Response(
- *         response=200,
- *         description="Successful authentication",
- *         @OA\JsonContent(
- *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={}),
- *             @OA\Property(property="body", type="object",
- *                 @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGci..."),
- *                 @OA\Property(property="token_type", type="string", example="bearer"),
- *                 @OA\Property(property="expires_at", type="integer", example=1234567890)
- *             )
- *         )
- *     ),
- *     @OA\Response(
- *         response=400,
- *         description="Validation error",
- *         @OA\JsonContent(
- *             @OA\Property(property="error", type="array", @OA\Items(type="string")),
- *             @OA\Property(property="body", type="object")
- *         )
- *     ),
- *     @OA\Response(
- *         response=401,
- *         description="Authentication failed",
- *         @OA\JsonContent(
- *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={"Invalid credentials"}),
- *             @OA\Property(property="body", type="object")
- *         )
- *     )
- * )
- */
+#[OA\Post(
+    path: "/login",
+    summary: "Authenticate user and get JWT token",
+    description: "Authenticates a user with email and password, returns JWT token",
+    operationId: "login",
+    tags: ["Authentication"],
+    requestBody: new OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(
+            required: ["email", "password"],
+            properties: [
+                new OA\Property(property: "email", type: "string", format: "email", example: "user@example.com"),
+                new OA\Property(property: "password", type: "string", format: "password", example: "secret123"),
+            ]
+        )
+    ),
+    responses: [
+        new OA\Response(
+            response: 200,
+            description: "Successful authentication",
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "error", type: "array", items: new OA\Items(type: "string"), example: []),
+                    new OA\Property(property: "body", type: "object",
+                        properties: [
+                            new OA\Property(property: "access_token", type: "string", example: "eyJ0eXAiOiJKV1QiLCJhbGci..."),
+                            new OA\Property(property: "token_type", type: "string", example: "bearer"),
+                            new OA\Property(property: "expires_at", type: "integer", example: 1234567890),
+                        ]
+                    ),
+                ]
+            )
+        ),
+        new OA\Response(
+            response: 400,
+            description: "Validation error",
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "error", type: "array", items: new OA\Items(type: "string")),
+                    new OA\Property(property: "body", type: "object"),
+                ]
+            )
+        ),
+        new OA\Response(
+            response: 401,
+            description: "Authentication failed",
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "error", type: "array", items: new OA\Items(type: "string"), example: ["Invalid credentials"]),
+                    new OA\Property(property: "body", type: "object"),
+                ]
+            )
+        ),
+    ]
+)]
 class LoginPostController extends ApiController
 {
     public function __construct(private Authenticator $authenticator) {}
