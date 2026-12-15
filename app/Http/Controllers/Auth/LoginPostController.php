@@ -9,6 +9,51 @@ use Financys\Auth\Domain\FailedAuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * @OA\Post(
+ *     path="/login",
+ *     summary="Authenticate user and get JWT token",
+ *     description="Authenticates a user with email and password, returns JWT token",
+ *     operationId="login",
+ *     tags={"Authentication"},
+ *     @OA\RequestBody(
+ *         required=true,
+ *         @OA\JsonContent(
+ *             required={"email","password"},
+ *             @OA\Property(property="email", type="string", format="email", example="user@example.com"),
+ *             @OA\Property(property="password", type="string", format="password", example="secret123")
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=200,
+ *         description="Successful authentication",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={}),
+ *             @OA\Property(property="body", type="object",
+ *                 @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGci..."),
+ *                 @OA\Property(property="token_type", type="string", example="bearer"),
+ *                 @OA\Property(property="expires_at", type="integer", example=1234567890)
+ *             )
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=400,
+ *         description="Validation error",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="error", type="array", @OA\Items(type="string")),
+ *             @OA\Property(property="body", type="object")
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=401,
+ *         description="Authentication failed",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="error", type="array", @OA\Items(type="string"), example={"Invalid credentials"}),
+ *             @OA\Property(property="body", type="object")
+ *         )
+ *     )
+ * )
+ */
 class LoginPostController extends ApiController
 {
     public function __construct(private Authenticator $authenticator) {}
