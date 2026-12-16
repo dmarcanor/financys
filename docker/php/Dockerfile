@@ -21,6 +21,10 @@ RUN echo "date.timezone = America/Caracas" > /usr/local/etc/php/conf.d/timezone.
 RUN addgroup -g ${DEV_GID} devgroup \
  && adduser -D -u ${DEV_UID} -G devgroup devuser
 
+# Configure PHP-FPM to run as devuser:devgroup
+RUN sed -i 's/user = www-data/user = devuser/' /usr/local/etc/php-fpm.d/www.conf \
+ && sed -i 's/group = www-data/group = devgroup/' /usr/local/etc/php-fpm.d/www.conf
+
 WORKDIR /var/www/html
 
 COPY docker/php/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

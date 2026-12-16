@@ -15,4 +15,4 @@ chown -R "${DEV_UID}:${DEV_GID}" "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" "
 chmod -R u+rwX,g+rwX "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" "$APP_DIR/database" || true
 
 # drop privileges to dev user and run provided command
-exec "$@"
+exec su-exec "${DEV_USER}" "$@"

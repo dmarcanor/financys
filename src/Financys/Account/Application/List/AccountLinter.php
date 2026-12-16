@@ -6,7 +6,6 @@ namespace Financys\Account\Application\List;
 
 use Financys\Account\Domain\Account;
 use Financys\Account\Domain\AccountRepository;
-use Financys\Account\Infrastructure\Find\AccountFinderResponse;
 
 final class AccountLinter
 {
