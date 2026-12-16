@@ -18,6 +18,15 @@ use OpenApi\Attributes as OA;
     operationId: "listAccounts",
     tags: ["Accounts"],
     security: [["bearerAuth" => []]],
+    parameters: [
+        new OA\Parameter(
+            name: "Authorization",
+            in: "header",
+            required: true,
+            description: "Bearer token",
+            schema: new OA\Schema(type: "string")
+        ),
+    ],
     responses: [
         new OA\Response(
             response: 200,
