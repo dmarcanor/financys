@@ -18,6 +18,22 @@ use OpenApi\Attributes as OA;
     operationId: "createAccount",
     tags: ["Accounts"],
     security: [["bearerAuth" => []]],
+    parameters: [
+        new OA\Parameter(
+            name: "Authorization",
+            in: "header",
+            required: true,
+            description: "Bearer token",
+            schema: new OA\Schema(type: "string")
+        ),
+        new OA\Parameter(
+            name: "Idempotency-Key",
+            in: "header",
+            required: true,
+            description: "UUID to ensure request idempotency",
+            schema: new OA\Schema(type: "string", format: "uuid", example: "550e8400-e29b-41d4-a716-446655440000")
+        ),
+    ],
     requestBody: new OA\RequestBody(
         required: true,
         content: new OA\JsonContent(
