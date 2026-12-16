@@ -39,7 +39,7 @@ use OpenApi\Attributes as OA;
                         properties: [
                             new OA\Property(property: "access_token", type: "string", example: "eyJ0eXAiOiJKV1QiLCJhbGci..."),
                             new OA\Property(property: "token_type", type: "string", example: "bearer"),
-                            new OA\Property(property: "expires_at", type: "integer", example: 1234567890),
+                            new OA\Property(property: "expires_at", type: "string", format: "date-time", example: "2024-01-15T11:30:00Z"),
                         ]
                     ),
                 ]
