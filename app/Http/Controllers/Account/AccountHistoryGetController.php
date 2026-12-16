@@ -28,6 +28,13 @@ use OpenApi\Attributes as OA;
             description: "Account UUID",
             schema: new OA\Schema(type: "string", format: "uuid")
         ),
+        new OA\Parameter(
+            name: "Authorization",
+            in: "header",
+            required: true,
+            description: "Bearer token",
+            schema: new OA\Schema(type: "string")
+        ),
     ],
     responses: [
         new OA\Response(
