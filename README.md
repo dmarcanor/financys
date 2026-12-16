@@ -155,7 +155,7 @@ All protected endpoints require JWT authentication.
   "body": {
     "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
     "token_type": "bearer",
-    "expires_in": 3600
+    "expires_at": "2024-01-15T11:30:00Z"
   }
 }
 ```
@@ -187,7 +187,7 @@ Authenticate user and receive JWT token.
   "body": {
     "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
     "token_type": "bearer",
-    "expires_in": 3600
+    "expires_at": "2024-01-15T11:30:00Z"
   }
 }
 ```
